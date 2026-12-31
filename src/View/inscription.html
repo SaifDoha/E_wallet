@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créer un compte, E-Wallet</title>
+  <link rel="icon" href="../../assets/e-wallet-logo.avif" type="image/avif">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <a href="index.html" class="logo"><img src="../../assets/e-wallet-logo.avif" alt="E-Wallet, accueil"></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="login.html">Connexion</a></li>
+        <li><a href="inscription.html">Créer un compte</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Créer un compte</h1>
+        <p>Le compte reste dans ce navigateur. N'utilisez pas un vrai mot de passe.</p>
+        <form class="login-form" id="signupForm">
+          <div class="input-group"><input name="nom" type="text" placeholder="Prénom" aria-label="Prénom" autocomplete="given-name" maxlength="40" required></div>
+          <div class="input-group"><input name="mail" type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" autocomplete="username" required></div>
+          <div class="input-group">
+            <input name="password" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="new-password" required>
+            <button id="display" type="button" class="toggle-password" aria-label="Afficher le mot de passe" aria-pressed="false">👁</button>
+          </div>
+          <div class="input-group"><input name="confirmation" type="password" placeholder="Confirmer le mot de passe" aria-label="Confirmer le mot de passe" autocomplete="new-password" required></div>
+          <p id="result" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Créer mon compte</button>
+        </form>
+        <p class="lien-compte">Vous avez déjà un compte ? <a href="login.html">Se connecter</a></p>
+      </div>
+      <div class="hero-image">
+        <img src="../../assets/e-Wallet6.gif" alt="">
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 E-Wallet, projet de Doha Saif. Démonstration : comptes et argent fictifs.</p>
+  </footer>
+
+  <script type="module" src="../Controllers/inscription.js"></script>
+</body>
+</html>

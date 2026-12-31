@@ -1,31 +1,32 @@
-import { finduserbymail } from "../Model/database.js";
+import { finduserbymail, ouvrirSession } from "../Model/database.js";
+import { afficherMotDePasse } from "./motdepasse.js";
 
-// recuperation des elements DOM
-const mailInput = document.getElementById("mail");
-const passwordInput = document.getElementById("password");
+const form = document.getElementById("loginForm");
+const result = document.getElementById("result");
 const submitBtn = document.getElementById("submitbtn");
-const display = document.getElementById("display");
-// event listener sur le bouton Se connecter
-submitBtn.addEventListener("click", handleSubmit);
 
-function handleSubmit() {
-  let mail = mailInput.value;
-  let password = passwordInput.value;
+afficherMotDePasse(document.getElementById("display"), [form.password]);
+form.addEventListener("submit", handleSubmit);
+document.getElementById("demo").addEventListener("click", () => {
+  form.mail.value = "ali@example.com";
+  form.password.value = "1232";
+  form.requestSubmit();
+});
 
-  if (!mail || password === "") {
-    alert("Bad credentials.");
-  } else {
-    submitBtn.textContent = "Checking!!!";
-    const user = finduserbymail(mail, password);
-
-    setTimeout(() => {
-      if (user) {
-        sessionStorage.setItem("currentUser", JSON.stringify(user));
-        document.location = "dashboard.html";
-      } else {
-        alert("Bad credentials.");
-        submitBtn.textContent = "Se connecter";
-      }
-    }, 400);
-  }
+function handleSubmit(e) {
+  e.preventDefault();
+  result.textContent = "";
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Vérification…";
+  setTimeout(() => {
+    const user = finduserbymail(form.mail.value, form.password.value);
+    if (user) {
+      ouvrirSession(user);
+      document.location = "dashboard.html";
+      return;
+    }
+    result.textContent = "E-mail ou mot de passe incorrect.";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Se connecter";
+  }, 400);
 }

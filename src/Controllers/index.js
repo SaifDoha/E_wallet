@@ -1,13 +1,8 @@
-// recuperation des elements DOM
+import { utilisateurConnecte } from "../Model/database.js";
+
+// Un client déjà connecté retrouve directement son tableau de bord.
 const loginBtn = document.getElementById("Loginbtn");
-//const signinBtn = document.getElementById("Signinbtn");
-
-// bouton Login
-loginBtn.addEventListener("click", handleLogin);
-
-function handleLogin() {
-  loginBtn.textContent = "loading...";
-  setTimeout(() => {
-    document.location = "login.html";
-  }, 300);
+if (utilisateurConnecte()) {
+  loginBtn.textContent = "Mon tableau de bord";
+  loginBtn.href = "dashboard.html";
 }

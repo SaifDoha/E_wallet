@@ -3,58 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>E-Wallet | Connexion</title>
+  <title>Connexion, E-Wallet</title>
+  <link rel="icon" href="../../assets/e-wallet-logo.avif" type="image/avif">
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
-
   <header>
     <nav class="navbar">
-      <a href="index.html" class="logo">
-        <img src="../../assets/e-wallet-logo.avif" alt="Logo E-Wallet">
-      </a>
+      <a href="index.html" class="logo"><img src="../../assets/e-wallet-logo.avif" alt="E-Wallet, accueil"></a>
       <ul class="nav-links">
         <li><a href="index.html">Accueil</a></li>
-        <li><a href="#">À propos</a></li>
-        <li><a href="#">Fonctionnalités</a></li>
-        <li><a href="#">Contact</a></li>
+        <li><a href="login.html">Connexion</a></li>
+        <li><a href="inscription.html">Créer un compte</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-
       <div class="hero-content">
         <h1>Connexion</h1>
-        <p>Accédez à votre E-Wallet en toute sécurité et gérez vos transactions en toute confiance.</p>
-        <div id="error"></div>
-        <form class="login-form">
+        <p>Retrouvez votre solde, vos cartes et vos virements.</p>
+        <form class="login-form" id="loginForm">
           <div class="input-group">
-            <input id="mail" type="email" placeholder="Adresse e-mail" required>
+            <input id="mail" name="mail" type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" autocomplete="username" required>
           </div>
           <div class="input-group">
-            <input id="password" type="password" placeholder="Mot de passe" required>
-            <span id="display" class="toggle-password">👁</span>
+            <input id="password" name="password" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password" required>
+            <button id="display" type="button" class="toggle-password" aria-label="Afficher le mot de passe" aria-pressed="false">👁</button>
           </div>
-          <p id="result"></p>
-          <button id="submitbtn" type="button" class="btn btn-primary">Se connecter</button>
+          <p id="result" role="alert"></p>
+          <div class="buttons">
+            <button id="submitbtn" type="submit" class="btn btn-primary">Se connecter</button>
+            <button id="demo" type="button" class="btn btn-secondary">Essayer avec le compte d'Ali</button>
+          </div>
         </form>
-        <p style="margin-top: 15px; font-size: 0.9rem;">
-          Vous n'avez pas encore de compte ?
-          <a href="#" style="color:#3b66f6; font-weight:600;">S'inscrire</a>
-        </p>
+        <p class="lien-compte">Vous n'avez pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
       </div>
-
       <div class="hero-image">
-        <img src="../../assets/e-Wallet6.gif" alt="Illustration de connexion">
+        <img src="../../assets/e-Wallet6.gif" alt="">
       </div>
-
     </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 E-Wallet. Tous droits réservés.</p>
+    <p>&copy; 2026 E-Wallet, projet de Doha Saif. Démonstration : comptes et argent fictifs.</p>
   </footer>
 
   <script type="module" src="../Controllers/login.js"></script>
