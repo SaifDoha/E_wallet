@@ -1,403 +1,230 @@
-import {
-  getbeneficiaries,
-  finduserbyaccount,
-  findbeneficiarieByid,
-} from "../Model/database.js";
+import { fermerSession, reinitialiser, utilisateurConnecte } from "../Model/database.js";
+import * as wallet from "../Model/wallet.js";
 
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("DOM chargé");
+const user = utilisateurConnecte();
+if (user) demarrer();
+else window.location.replace("login.html");
 
-  const user = JSON.parse(sessionStorage.getItem("currentUser"));
-  console.log("User récupéré :", user);
+function demarrer() {
+  const $ = (id) => document.getElementById(id);
 
-  // ===================== GUARD =====================
-  if (!user) {
-    alert("User not authenticated");
-    window.location.href = "index.html";
+  // Crée un élément sans passer par innerHTML : un nom saisi reste toujours du texte.
+  function el(tag, props = {}, ...enfants) {
+    const n = Object.assign(document.createElement(tag), props);
+    n.append(...enfants.filter((x) => x != null));
+    return n;
+  }
+  const icone = (nom) => el("i", { className: `fas fa-${nom}`, ariaHidden: "true" });
+  const vide = (texte) => el("p", { className: "vide", textContent: texte });
+
+  // ===================== MESSAGES =====================
+  let minuteur;
+  function annoncer(texte, erreur = false) {
+    const zone = $("message");
+    zone.textContent = texte;
+    zone.className = `message visible${erreur ? " erreur" : ""}`;
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => zone.classList.remove("visible"), 5000);
+  }
+  async function executer(operation) {
+    try {
+      annoncer(await operation());
+      return true;
+    } catch (erreur) {
+      annoncer(erreur.message, true);
+      return false;
+    } finally {
+      afficher();
+    }
   }
 
-  // ===================== DOM =====================
-  const greetingName = document.getElementById("greetingName");
-  const currentDate = document.getElementById("currentDate");
-  const solde = document.getElementById("availableBalance");
-  const incomeElement = document.getElementById("monthlyIncome");
-  const expensesElement = document.getElementById("monthlyExpenses");
-  const activecards = document.getElementById("activeCards");
-  const transactionsList = document.getElementById("recentTransactionsList");
+  // ===================== SECTIONS =====================
+  const sections = [...document.querySelectorAll(".dashboard-section")];
+  function ouvrirSection() {
+    const id = sections.some((s) => `#${s.id}` === location.hash) ? location.hash.slice(1) : "overview";
+    sections.forEach((s) => s.classList.toggle("active", s.id === id));
+    document.querySelectorAll(".sidebar-nav a").forEach((a) => {
+      const actif = a.hash === `#${id}`;
+      a.parentElement.classList.toggle("active", actif);
+      if (actif) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", ouvrirSection);
 
-  const transferBtn = document.getElementById("quickTransfer");
-  const transferSection = document.getElementById("transferPopup");
-  const closeTransferBtn = document.getElementById("closeTransferBtn");
-  const cancelTransferBtn = document.getElementById("cancelTransferBtn");
+  // ===================== AFFICHAGE =====================
+  function ligneTransaction(t) {
+    const echec = t.status === "failed";
+    const credit = t.type === "credit";
+    return el("div", { className: "transaction-item" },
+      el("div", { className: `transaction-icon ${t.type}` }, icone(echec ? "times" : credit ? "arrow-down" : "arrow-up")),
+      el("div", { className: "transaction-details" },
+        el("div", { className: "transaction-name", textContent: wallet.titreTransaction(t) }),
+        el("div", { className: "transaction-date", textContent: wallet.dateLisible(t.date) + (echec ? ", refusée" : "") })),
+      el("div", { className: `transaction-amount ${echec ? "refusee" : t.type}`, textContent: `${credit ? "+" : "−"} ${wallet.montant(t.amount)}` }));
+  }
 
-  const beneficiarySelect = document.getElementById("beneficiary");
-  const sourceCardSelect = document.getElementById("sourceCard");
-  const transferForm = document.getElementById("transferForm");
+  function afficherApercu() {
+    const r = wallet.resume(user);
+    $("greetingName").textContent = user.name;
+    $("currentDate").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("availableBalance").textContent = wallet.montant(r.solde);
+    $("monthlyIncome").textContent = wallet.montant(r.revenus);
+    $("monthlyExpenses").textContent = wallet.montant(r.depenses);
+    $("activeCards").textContent = r.cartes;
+    $("accountNumber").textContent = user.account;
+    const recentes = wallet.trierParDate(user.wallet.transactions).slice(0, 4).map(ligneTransaction);
+    $("recentTransactionsList").replaceChildren(...(recentes.length ? recentes : [vide("Aucune opération. Ajoutez une carte, puis rechargez votre compte.")]));
+  }
 
-  const topupBtn = document.getElementById("quickTopup");
-  const topupSection = document.getElementById("topupPopup");
-  const closeTopupBtn = document.getElementById("closeTopupBtn");
-  const cancelTopupBtn = document.getElementById("cancelTopupBtn");
-  const topupCard = document.getElementById("topupCard");
-  const topupForm = document.getElementById("topupForm");
+  function afficherTransactions() {
+    const type = $("filterType").value;
+    const mot = $("filterText").value.trim().toLowerCase();
+    const liste = wallet.trierParDate(user.wallet.transactions).filter((t) => (!type || t.type === type) && (!mot || wallet.titreTransaction(t).toLowerCase().includes(mot)));
+    $("allTransactionsList").replaceChildren(...(liste.length ? liste.map(ligneTransaction) : [vide("Aucune opération ne correspond.")]));
+  }
 
-  console.log("🔍 Éléments DOM Transfert :", {
-    transferBtn,
-    transferSection,
-    closeTransferBtn,
-    cancelTransferBtn,
-    beneficiarySelect,
-    sourceCardSelect,
-    transferForm,
+  function afficherCartes() {
+    const cartes = user.wallet.cards.map((c) => {
+      const parDefaut = user.wallet.defaultCard === c.numcards;
+      const action = (nom, texte, actif, fn) => {
+        const b = el("button", { className: `card-action${actif ? " actif" : ""}`, type: "button", title: texte, ariaLabel: `${texte}, ${wallet.nomCarte(c)}` }, icone(nom));
+        b.addEventListener("click", () => executer(fn));
+        return b;
+      };
+      return el("div", { className: "card-item" },
+        el("div", { className: `card-preview ${c.type}${wallet.estUtilisable(c) ? "" : " inactive"}` },
+          el("div", { className: "card-chip" }),
+          el("div", { className: "card-number", textContent: `•••• •••• •••• ${c.numcards.slice(-4)}` }),
+          el("div", { className: "card-holder", textContent: user.name }),
+          el("div", { className: "card-expiry", textContent: `Expire fin ${c.expiry.slice(5, 7)}/${c.expiry.slice(0, 4)}` }),
+          el("div", { className: "card-type", textContent: c.type === "visa" ? "Visa" : "Mastercard" })),
+        el("p", { className: "card-state", textContent: `${wallet.etatCarte(c)}${parDefaut ? ", par défaut" : ""}. Solde : ${wallet.montant(c.balance)}` }),
+        el("div", { className: "card-actions" },
+          action("star", parDefaut ? "Carte par défaut" : "Définir par défaut", parDefaut, () => wallet.definirParDefaut(user, c.numcards)),
+          action("snowflake", c.frozen ? "Dégeler la carte" : "Geler la carte", c.frozen, () => wallet.gelerCarte(user, c.numcards)),
+          action("trash", "Supprimer", false, () => wallet.supprimerCarte(user, c.numcards))));
+    });
+    $("cardsGrid").replaceChildren(...(cartes.length ? cartes : [vide("Vous n'avez pas encore de carte.")]));
+  }
+
+  const etats = { pending: "En attente", paid: "Payée", refused: "Refusée" };
+  function afficherTransferts() {
+    const demandes = [...user.wallet.requests].reverse().map((d) => {
+      const attente = d.status === "pending";
+      const bouton = (texte, classe, accepter) => {
+        const b = el("button", { type: "button", className: `btn ${classe}`, textContent: texte });
+        b.addEventListener("click", () => { b.disabled = true; executer(() => wallet.repondreDemande(user, d.id, accepter)); });
+        return b;
+      };
+      return el("div", { className: "transaction-item" },
+        el("div", { className: "transaction-details" },
+          el("div", { className: "transaction-name", textContent: `${d.from} demande ${wallet.montant(d.amount)}` }),
+          el("div", { className: "transaction-date", textContent: [d.reason, wallet.dateLisible(d.date)].filter(Boolean).join(", ") })),
+        attente ? el("div", { className: "request-actions" }, bouton("Refuser", "btn-secondary", false), bouton("Payer", "btn-primary", true)) : el("div", { className: "transaction-date", textContent: etats[d.status] }));
+    });
+    $("requestsList").replaceChildren(...(demandes.length ? demandes : [vide("Personne ne vous a demandé d'argent.")]));
+
+    const beneficiaires = user.wallet.beneficiaries.map((b) => {
+      const retirer = el("button", { type: "button", className: "card-action", title: "Retirer", ariaLabel: `Retirer ${b.name}` }, icone("trash"));
+      retirer.addEventListener("click", () => executer(() => { wallet.supprimerBeneficiaire(user, b.id); return `${b.name} retiré de vos bénéficiaires.`; }));
+      const envoyer = el("button", { type: "button", className: "btn btn-secondary", textContent: "Envoyer" });
+      envoyer.addEventListener("click", () => { ouvrirPopup("transferPopup"); $("beneficiary").value = b.id; basculerNouveau(); });
+      return el("div", { className: "transaction-item" },
+        el("div", { className: "transaction-details" },
+          el("div", { className: "transaction-name", textContent: b.name }),
+          el("div", { className: "transaction-date", textContent: `Compte ${b.account}` })),
+        el("div", { className: "request-actions" }, envoyer, retirer));
+    });
+    $("beneficiariesList").replaceChildren(...(beneficiaires.length ? beneficiaires : [vide("Aucun bénéficiaire. Faites un virement vers un nouveau compte pour en ajouter un.")]));
+  }
+
+  function afficher() {
+    afficherApercu();
+    afficherTransactions();
+    afficherCartes();
+    afficherTransferts();
+  }
+
+  // ===================== FENÊTRES =====================
+  let retour = null;
+  const options = (select, liste) => select.replaceChildren(...liste.map(([value, textContent, disabled = false]) => el("option", { value, textContent, disabled })));
+
+  function remplirListes() {
+    const beneficiaires = user.wallet.beneficiaries.map((b) => [b.id, `${b.name}, compte ${b.account}`]);
+    options($("beneficiary"), [["", "Choisir un bénéficiaire", true], ...beneficiaires, ["nouveau", "Un autre compte…"]]);
+    options($("requestFrom"), [["", "Choisir une personne", true], ...beneficiaires]);
+    const cartes = user.wallet.cards.map((c) => [c.numcards, `${wallet.nomCarte(c)}${wallet.estUtilisable(c) ? "" : `, ${wallet.etatCarte(c).toLowerCase()}`}`]);
+    options($("sourceCard"), [[wallet.SOLDE, `Solde E-Wallet, ${wallet.montant(user.wallet.balance)}`], ...cartes]);
+    options($("topupCard"), cartes.length ? cartes : [["", "Ajoutez d'abord une carte", true]]);
+    if (user.wallet.defaultCard) $("topupCard").value = user.wallet.defaultCard;
+    $("beneficiary").value = "";
+    $("requestFrom").value = "";
+    basculerNouveau();
+  }
+
+  function basculerNouveau() {
+    const nouveau = $("beneficiary").value === "nouveau";
+    $("newAccountGroup").hidden = !nouveau;
+    $("saveGroup").hidden = !nouveau;
+    $("newAccount").required = nouveau;
+  }
+
+  function ouvrirPopup(id) {
+    retour = document.activeElement;
+    const popup = $(id);
+    popup.querySelector("form").reset();
+    remplirListes();
+    popup.classList.add("active");
+    document.body.classList.add("popup-open");
+    popup.querySelector("select, input").focus();
+  }
+  function fermerPopup() {
+    document.querySelector(".popup-overlay.active")?.classList.remove("active");
+    document.body.classList.remove("popup-open");
+    retour?.focus();
+  }
+
+  document.querySelectorAll("[data-popup]").forEach((b) => b.addEventListener("click", () => ouvrirPopup(b.dataset.popup)));
+  document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", fermerPopup));
+  document.querySelectorAll(".popup-overlay").forEach((p) => p.addEventListener("mousedown", (e) => { if (e.target === p) fermerPopup(); }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerPopup(); });
+  $("beneficiary").addEventListener("change", basculerNouveau);
+
+  function brancher(id, operation) {
+    $(id).addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const bouton = form.querySelector("[type=submit]");
+      bouton.disabled = true;
+      const reussi = await executer(() => operation(form));
+      bouton.disabled = false;
+      if (reussi) fermerPopup();
+    });
+  }
+
+  // ===================== OPÉRATIONS =====================
+  brancher("transferForm", (f) => {
+    const nouveau = f.beneficiary.value === "nouveau";
+    return wallet.transferer(user, {
+      beneficiaryId: nouveau ? null : f.beneficiary.value,
+      account: f.newAccount.value,
+      source: f.sourceCard.value,
+      amount: Number(f.amount.value),
+      instant: f.instantTransfer.checked,
+      save: f.saveBeneficiary.checked,
+    });
   });
+  brancher("topupForm", (f) => wallet.recharger(user, { card: f.topupCard.value, amount: Number(f.topupAmount.value) }));
+  brancher("requestForm", (f) => wallet.demander(user, { beneficiaryId: f.requestFrom.value, amount: Number(f.requestAmount.value), reason: f.requestReason.value }));
+  brancher("cardForm", (f) => wallet.ajouterCarte(user, { type: f.cardType.value }));
 
-  // ===================== EVENTS =====================
-  if (transferBtn) transferBtn.addEventListener("click", openTransfer);
-  else console.warn("transferBtn introuvable dans le DOM");
+  $("filterType").addEventListener("change", afficherTransactions);
+  $("filterText").addEventListener("input", afficherTransactions);
+  $("logoutBtn").addEventListener("click", () => { fermerSession(); window.location.href = "index.html"; });
+  $("resetBtn").addEventListener("click", () => { reinitialiser(); fermerSession(); window.location.href = "login.html"; });
 
-  if (closeTransferBtn)
-    closeTransferBtn.addEventListener("click", closeTransfer);
-  else console.warn("closeTransferBtn introuvable dans le DOM");
-
-  if (cancelTransferBtn)
-    cancelTransferBtn.addEventListener("click", closeTransfer);
-  else console.warn("ancelTransferBtn introuvable dans le DOM");
-
-  if (transferForm) transferForm.addEventListener("submit", handleTransfer);
-  else console.warn("transferForm introuvable dans le DOM");
-
-  if (topupBtn) topupBtn.addEventListener("click", openTopup);
-  else console.warn("topupBtn introuvable dans le DOM");
-
-  if (closeTopupBtn) closeTopupBtn.addEventListener("click", closeTopup);
-  else console.warn("closeTopupBtn introuvable dans le DOM");
-
-  if (cancelTopupBtn) cancelTopupBtn.addEventListener("click", closeTopup);
-  else console.warn("cancelTopupBtn introuvable dans le DOM");
-
-  if (topupForm) topupForm.addEventListener("submit", handleTopup);
-  else console.warn("topupForm introuvable dans le DOM");
-
-  // ===================== DASHBOARD =====================
-  const getDashboardData = () => {
-    const monthlyIncome = user.wallet.transactions
-      .filter((t) => t.type === "credit")
-      .reduce((total, t) => total + t.amount, 0);
-
-    const monthlyExpenses = user.wallet.transactions
-      .filter((t) => t.type === "debit")
-      .reduce((total, t) => total + t.amount, 0);
-
-    return {
-      userName: user.name,
-      currentDate: new Date().toLocaleDateString("fr-FR"),
-      availableBalance: `${user.wallet.balance} ${user.wallet.currency}`,
-      activeCards: user.wallet.cards.length,
-      monthlyIncome: `${monthlyIncome} MAD`,
-      monthlyExpenses: `${monthlyExpenses} MAD`,
-    };
-  };
-
-  function renderDashboard() {
-    console.log("renderDashboard appelé");
-    const dashboardData = getDashboardData();
-    if (dashboardData) {
-      greetingName.textContent = dashboardData.userName;
-      currentDate.textContent = dashboardData.currentDate;
-      solde.textContent = dashboardData.availableBalance;
-      incomeElement.textContent = dashboardData.monthlyIncome;
-      expensesElement.textContent = dashboardData.monthlyExpenses;
-      activecards.textContent = dashboardData.activeCards;
-    }
-
-    transactionsList.innerHTML = "";
-    user.wallet.transactions.forEach((transaction) => {
-      const transactionItem = document.createElement("div");
-      transactionItem.className = "transaction-item";
-
-      let html = `
-        <div>${transaction.date}</div>
-        <div>${transaction.amount} MAD</div>
-        <div>${transaction.type}</div>
-      `;
-      if (transaction.category === "RECHARGE") {
-        html += `
-          <div>${transaction.category}</div>
-          <div>${transaction.status}</div>
-        `;
-      }
-
-      transactionItem.innerHTML = html;
-      transactionsList.appendChild(transactionItem);
-    });
-  }
-  renderDashboard();
-
-  // ===================== POPUP TRANSFERT =====================
-
-  function openTransfer() {
-    console.log("openTransfer");
-    transferSection.classList.add("active");
-    document.body.classList.add("popup-open");
-  }
-
-  function closeTransfer() {
-    console.log("loseTransfer");
-    transferSection.classList.remove("active");
-    document.body.classList.remove("popup-open");
-  }
-
-  const beneficiaries = getbeneficiaries(user.id);
-  console.log("Bénéficiaires :", beneficiaries);
-
-  function renderBeneficiaries() {
-    beneficiaries.forEach((beneficiary) => {
-      const option = document.createElement("option");
-      option.value = beneficiary.id;
-      option.textContent = beneficiary.name;
-      beneficiarySelect.appendChild(option);
-    });
-  }
-  renderBeneficiaries();
-
-  function renderCardsForTransfer() {
-    sourceCardSelect.innerHTML = "";
-    user.wallet.cards.forEach((card) => {
-      const option = document.createElement("option");
-      const last4 = card.numcards.slice(-4);
-      option.value = card.numcards;
-      option.textContent = `${card.type} **** ${last4}`;
-      sourceCardSelect.appendChild(option);
-    });
-  }
-  renderCardsForTransfer();
-
-  // ===================== TRANSFER =====================
-
-  function checkUser(numcompte) {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        const destinataire = finduserbyaccount(numcompte);
-        if (destinataire) {
-          resolve(destinataire);
-        } else {
-          reject("Destinataire non trouvé");
-        }
-      }, 500);
-    });
-  }
-
-  function checkSolde(exp, amount) {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        const solde = exp.wallet.balance;
-        if (solde >= amount) {
-          resolve("Solde suffisant");
-        } else {
-          reject("Solde insuffisant");
-        }
-      }, 400);
-    });
-  }
-
-  function updateSolde(exp, destinataire, amount) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        exp.wallet.balance -= amount;
-        destinataire.wallet.balance += amount;
-        resolve("Solde mis à jour");
-      }, 300);
-    });
-  }
-
-  function addtransactions(exp, destinataire, amount) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const transactionDebit = {
-          id: Date.now(),
-          type: "debit",
-          amount: amount,
-          from: exp.name,
-          to: destinataire.name,
-          date: new Date().toLocaleDateString(),
-        };
-        const transactionCredit = {
-          id: Date.now() + 1,
-          type: "credit",
-          amount: amount,
-          from: exp.name,
-          to: destinataire.name,
-          date: new Date().toLocaleDateString(),
-        };
-        exp.wallet.transactions.push(transactionDebit);
-        destinataire.wallet.transactions.push(transactionCredit);
-        renderDashboard();
-        resolve("Transaction enregistrée");
-      }, 200);
-    });
-  }
-
-  async function transfer(expediteur, numcompte, amount) {
-    console.log("transfer démarré :", {
-      expediteur: expediteur.name,
-      numcompte,
-      amount,
-    });
-    try {
-      const destinataire = await checkUser(numcompte);
-      await checkSolde(expediteur, amount);
-      await updateSolde(expediteur, destinataire, amount);
-      await addtransactions(expediteur, destinataire, amount);
-      sessionStorage.setItem("currentUser", JSON.stringify(user));
-      console.log("transfer réussi — sessionStorage mis à jour");
-      alert("Transfert réussi");
-      renderDashboard();
-      closeTransfer();
-      transferForm.reset();
-    } catch (error) {
-      console.error("transfer échoué :", error);
-      alert(error);
-    }
-  }
-
-  function handleTransfer(e) {
-    e.preventDefault();
-    const beneficiaryId = document.getElementById("beneficiary").value;
-    const benef = findbeneficiarieByid(user.id, beneficiaryId);
-    if (!benef) {
-      alert("Bénéficiaire introuvable");
-      return;
-    }
-    const beneficiaryAccount = benef.account;
-    const amount = Number(document.getElementById("amount").value);
-    transfer(user, beneficiaryAccount, amount);
-  }
-
-  // ===================== POPUP RECHARGEMENT =====================
-
-  const TOPUP_MIN = 10;
-  const TOPUP_MAX = 50000;
-
-  function openTopup() {
-    topupSection.classList.add("active");
-    document.body.classList.add("popup-open");
-    renderCardForTopup();
-  }
-
-  function closeTopup() {
-    topupSection.classList.remove("active");
-    document.body.classList.remove("popup-open");
-    topupForm.reset();
-  }
-
-  function renderCardForTopup() {
-    topupCard.innerHTML = "";
-    user.wallet.cards.forEach((card) => {
-      const option = document.createElement("option");
-      const last4 = card.numcards.slice(-4);
-      option.value = card.numcards;
-      option.textContent = `${card.type} **** ${last4}`;
-      topupCard.appendChild(option);
-    });
-  }
-
-  function isCardExpired(card) {
-    const today = new Date();
-    const expiryDate = new Date(card.expiry);
-    const expired = today > expiryDate;
-    console.log("isCardExpired ");
-    return expired;
-  }
-
-  function validMontant(card, amount) {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (amount <= 0) {
-          reject("Le montant doit être supérieur à zéro");
-          return;
-        }
-        if (amount < TOPUP_MIN) {
-          reject(`Le montant minimum est de ${TOPUP_MIN} MAD`);
-          return;
-        }
-        if (amount > TOPUP_MAX) {
-          reject(`Le montant maximum est de ${TOPUP_MAX} MAD`);
-          return;
-        }
-        if (card.balance < amount) {
-          reject("Solde insuffisant sur cette carte");
-          return;
-        }
-        if (isCardExpired(card)) {
-          reject("Carte expirée");
-          return;
-        }
-        resolve(amount);
-      }, 300);
-    });
-  }
-
-  function executerRecharge(card, amount) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        card.balance -= amount;
-        user.wallet.balance += amount;
-        renderDashboard();
-        resolve("Solde mis à jour");
-      }, 300);
-    });
-  }
-
-  function addRechargeTransaction(card, amount, status) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const transaction = {
-          id: Date.now(),
-          type: "credit",
-          category: "RECHARGE",
-          amount: amount,
-          from: card.numcards,
-          to: user.account,
-          date: new Date().toLocaleDateString(),
-          status: status,
-        };
-        user.wallet.transactions.push(transaction);
-        renderDashboard();
-        resolve();
-      }, 200);
-    });
-  }
-
-  async function recharge(card, amount) {
-    try {
-      await validMontant(card, amount);
-      await executerRecharge(card, amount);
-      await addRechargeTransaction(card, amount, "success");
-      sessionStorage.setItem("currentUser", JSON.stringify(user));
-      renderDashboard();
-      alert("Recharge effectuée avec succès !");
-      closeTopup();
-      topupForm.reset();
-    } catch (error) {
-      console.error("recharge échouée :", error);
-      await addRechargeTransaction(card, amount, "failed");
-      alert("Échec de la recharge : " + error);
-    }
-  }
-
-  function handleTopup(e) {
-    e.preventDefault();
-    const cardNum = topupCard.value;
-    const card = user.wallet.cards.find((c) => c.numcards === cardNum);
-    const amount = Number(document.getElementById("topupAmount").value);
-    if (!card) {
-      alert("Carte non trouvée");
-      return;
-    }
-    if (!amount || amount <= 0) {
-      alert("Montant invalide");
-      return;
-    }
-    recharge(card, amount);
-  }
-});
+  afficher();
+  ouvrirSection();
+}

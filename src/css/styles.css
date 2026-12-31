@@ -1245,3 +1245,42 @@ body.popup-open {
     padding: 16px;
   }
 }
+/* =====================
+   COMPLÉMENTS
+===================== */
+[hidden] { display: none !important; }
+a.btn { text-decoration: none; display: inline-block; }
+:focus-visible { outline: 3px solid #3b66f6; outline-offset: 2px; }
+.lien-compte { margin-top: 15px; font-size: 0.95rem; }
+.lien-compte a, .view-all { color: #2f55d4; font-weight: 600; }
+.login-form #result { color: #b3261e; min-height: 1.5em; margin: 0.4rem 0; }
+button.toggle-password { background: none; border: 0; padding: 4px; }
+.sidebar-nav li.active a { background: #eaf0ff; color: #2f55d4; font-weight: 600; }
+.vide { padding: 1.2rem 0; color: #5b6270; }
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; }
+.filters label { display: grid; gap: 0.3rem; font-weight: 600; }
+.filters select, .filters input, .champ, .form-group select { padding: 0.7rem 0.9rem; border: 1px solid #c9ced8; border-radius: 8px; font: inherit; background: white; color: inherit; width: 100%; }
+.recent-transactions + .recent-transactions { margin-top: 1.5rem; }
+.transaction-details { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.transaction-amount.refusee { color: #5b6270; text-decoration: line-through; }
+.request-actions { display: flex; gap: 0.6rem; align-items: center; }
+.request-actions .btn { padding: 0.5rem 1.1rem; }
+.card-preview.inactive { filter: grayscale(0.85); }
+.card-preview > * { overflow-wrap: anywhere; }
+.card-state { margin: 0 0 0.8rem; color: #4a5160; }
+.card-action.actif { color: #2f55d4; }
+.aide h3 { margin: 1.4rem 0 0.4rem; }
+.aide h3:first-child { margin-top: 0; }
+.message { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 150%); z-index: 1100; max-width: min(92vw, 520px); margin: 0; padding: 0.9rem 1.3rem; border-radius: 10px; background: #17603a; color: white; font-weight: 600; visibility: hidden; transition: transform 0.25s, visibility 0.25s; }
+.message.visible { transform: translate(-50%, 0); visibility: visible; }
+.message.erreur { background: #a3231c; }
+@media (max-width: 768px) {
+  .transaction-item { flex-direction: row; align-items: center; }
+}
+@media (max-width: 600px) {
+  .navbar { flex-direction: row; flex-wrap: wrap; gap: 10px 20px; }
+  .nav-links { flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
