@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion, E-Wallet</title>
+  <link rel="icon" href="../../assets/e-wallet-logo.avif" type="image/avif">
+  <link rel="stylesheet" href="../css/styles.css?v=2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar">
+      <a href="index.html" class="logo"><img src="../../assets/logo.webp" alt="E-Wallet, accueil" width="320" height="258"></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="login.html">Connexion</a></li>
+        <li><a href="inscription.html">Créer un compte</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="auth">
+    <section class="auth-box">
+      <h1>Connexion</h1>
+      <p>Retrouvez votre solde, vos cartes et vos virements.</p>
+      <form class="login-form" id="loginForm">
+          <div class="input-group">
+            <label for="mail">Adresse e-mail</label>
+            <input id="mail" name="mail" type="email" autocomplete="username" required>
+          </div>
+          <div class="input-group">
+            <label for="password">Mot de passe</label>
+            <div class="mot-de-passe"><input id="password" name="password" type="password" autocomplete="current-password" required><button id="display" type="button" class="toggle-password" aria-pressed="false">Afficher</button></div>
+          </div>
+          <p id="result" role="alert"></p>
+          <div class="buttons">
+            <button id="submitbtn" type="submit" class="btn btn-primary">Se connecter</button>
+            <button id="demo" type="button" class="btn btn-secondary">Essayer avec le compte d'Ali</button>
+          </div>
+      </form>
+      <p>Vous n'avez pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 E-Wallet, projet de Doha Saif. Démonstration : comptes et argent fictifs.</p>
+  </footer>
+
+  <script type="module" src="../Controllers/login.js?v=2"></script>
+</body>
+</html>

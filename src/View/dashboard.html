@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord, E-Wallet</title>
+  <link rel="icon" href="../../assets/e-wallet-logo.avif" type="image/avif">
+  <link rel="stylesheet" href="../css/styles.css?v=2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="tableau">
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="logo"><img src="../../assets/logo.webp" alt="E-Wallet, accueil" width="320" height="258"></a>
+        <nav class="sidebar-nav" aria-label="Tableau de bord">
+          <ul>
+            <li><a href="#overview"><i class="fas fa-home" aria-hidden="true"></i><span>Accueil</span></a></li>
+            <li><a href="#transactions"><i class="fas fa-exchange-alt" aria-hidden="true"></i><span>Transactions</span></a></li>
+            <li><a href="#cards"><i class="fas fa-credit-card" aria-hidden="true"></i><span>Cartes</span></a></li>
+            <li><a href="#transfers"><i class="fas fa-paper-plane" aria-hidden="true"></i><span>Transferts</span></a></li>
+            <li><a href="#support"><i class="fas fa-headset" aria-hidden="true"></i><span>Aide</span></a></li>
+          </ul>
+        </nav>
+    </aside>
+    <div class="dashboard-page">
+      <header class="topbar">
+        <a href="index.html" class="logo"><img src="../../assets/logo.webp" alt="E-Wallet, accueil" width="320" height="258"></a>
+        <p class="date-display" id="currentDate"></p>
+        <button class="btn btn-secondary" id="logoutBtn" type="button">Se déconnecter</button>
+      </header>
+      <main class="dashboard-content">
+        <section id="overview" class="dashboard-section active">
+          <div class="section-header"><h1>Bonjour, <span id="greetingName"></span></h1></div>
+          <div class="solde-panneau">
+            <div>
+              <span class="card-label">Solde disponible</span>
+              <strong class="solde" id="availableBalance"></strong>
+              <span class="compte">Compte <span id="accountOverview"></span></span>
+            </div>
+            <div class="action-buttons">
+              <button class="action-btn" type="button" data-popup="transferPopup"><i class="fas fa-paper-plane" aria-hidden="true"></i><span>Transférer</span></button>
+              <button class="action-btn" type="button" data-popup="topupPopup"><i class="fas fa-plus" aria-hidden="true"></i><span>Recharger</span></button>
+              <button class="action-btn" type="button" data-popup="requestPopup"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i><span>Demander</span></button>
+            </div>
+          </div>
+          <div class="chiffres">
+            <div><span class="card-label">Reçu</span><span class="card-value" id="monthlyIncome"></span></div>
+            <div><span class="card-label">Dépensé</span><span class="card-value" id="monthlyExpenses"></span></div>
+            <div><span class="card-label">Cartes actives</span><span class="card-value" id="activeCards"></span></div>
+          </div>
+          <div class="panneau">
+            <div class="section-header"><h3>Dernières opérations</h3><a class="view-all" href="#transactions">Tout voir</a></div>
+            <div class="transactions-list" id="recentTransactionsList"></div>
+          </div>
+        </section>
+
+        <section id="transactions" class="dashboard-section">
+          <div class="section-header"><h2>Transactions</h2></div>
+          <div class="filters">
+            <label>Type
+              <select id="filterType"><option value="">Toutes</option><option value="credit">Argent reçu</option><option value="debit">Argent dépensé</option></select>
+            </label>
+            <label>Rechercher <input id="filterText" type="search" placeholder="Un nom, une recharge…"></label>
+          </div>
+          <div class="panneau"><div class="transactions-list" id="allTransactionsList"></div></div>
+        </section>
+
+        <section id="cards" class="dashboard-section">
+          <div class="section-header">
+            <h2>Mes cartes</h2>
+            <button class="btn btn-secondary" type="button" data-popup="cardPopup"><i class="fas fa-plus" aria-hidden="true"></i> Ajouter une carte</button>
+          </div>
+          <div class="cards-grid" id="cardsGrid"></div>
+        </section>
+
+        <section id="transfers" class="dashboard-section">
+          <div class="section-header">
+            <h2>Transferts</h2>
+            <button class="btn btn-primary" type="button" data-popup="transferPopup">Nouveau virement</button>
+          </div>
+          <div class="panneau"><h3>On vous demande</h3><div class="transactions-list" id="requestsList"></div></div>
+          <div class="panneau"><h3>Mes bénéficiaires</h3><div class="transactions-list" id="beneficiariesList"></div></div>
+        </section>
+
+        <section id="support" class="dashboard-section">
+          <div class="section-header"><h2>Aide</h2></div>
+          <div class="panneau aide">
+            <h3>Recevoir de l'argent</h3>
+            <p>Donnez votre numéro de compte : <strong id="accountNumber"></strong></p>
+            <h3>Ma recharge est refusée</h3>
+            <p>Vérifiez que la carte n'est ni expirée ni gelée, et que son solde suffit. Une recharge va de 10 à 5 000 MAD.</p>
+            <h3>Voir l'autre côté d'un virement</h3>
+            <p>Connectez-vous avec <strong>ahmed@example.com</strong> ou <strong>meriem@example.com</strong>, mot de passe <strong>12345</strong>.</p>
+            <h3>Recommencer à zéro</h3>
+            <p>Tous les comptes reviennent à leur état de départ, et les comptes créés sont effacés.</p>
+            <button class="btn btn-secondary" id="resetBtn" type="button">Réinitialiser la démonstration</button>
+          </div>
+        </section>
+      </main>
+      <footer class="site-footer">
+        <p>&copy; 2026 E-Wallet, projet de Doha Saif. Comptes et argent fictifs.</p>
+      </footer>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="transferPopup" role="dialog" aria-modal="true" aria-labelledby="transferPopupTitle">
+    <div class="popup-content">
+      <div class="popup-header">
+        <h2 id="transferPopupTitle">Faire un virement</h2>
+        <button class="btn-close" type="button" data-close aria-label="Fermer"><i class="fas fa-times" aria-hidden="true"></i></button>
+      </div>
+      <div class="popup-body">
+        <form id="transferForm" class="transfer-form">
+          <div class="form-group">
+            <label for="beneficiary">Bénéficiaire</label>
+            <select id="beneficiary" name="beneficiary" required></select>
+          </div>
+          <div class="form-group" id="newAccountGroup" hidden>
+            <label for="newAccount">Numéro du compte</label>
+            <input class="champ" id="newAccount" name="newAccount" inputmode="numeric" placeholder="Par exemple 213456">
+          </div>
+          <div class="form-group">
+            <label for="sourceCard">Depuis</label>
+            <select id="sourceCard" name="sourceCard" required></select>
+          </div>
+          <div class="form-group">
+            <label for="amount">Montant</label>
+            <div class="amount-input"><input type="number" id="amount" name="amount" min="0.01" step="0.01" placeholder="0.00" required><span class="currency">MAD</span></div>
+          </div>
+          <div class="form-options">
+            <div class="checkbox-group" id="saveGroup" hidden><input type="checkbox" id="saveBeneficiary" name="saveBeneficiary"><label for="saveBeneficiary">Enregistrer ce bénéficiaire</label></div>
+            <div class="checkbox-group"><input type="checkbox" id="instantTransfer" name="instantTransfer"><label for="instantTransfer">Virement instantané <span class="fee-badge">+13,40 MAD</span></label></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close>Annuler</button>
+            <button type="submit" class="btn btn-primary">Transférer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="topupPopup" role="dialog" aria-modal="true" aria-labelledby="topupPopupTitle">
+    <div class="popup-content">
+      <div class="popup-header">
+        <h2 id="topupPopupTitle">Recharger mon compte</h2>
+        <button class="btn-close" type="button" data-close aria-label="Fermer"><i class="fas fa-times" aria-hidden="true"></i></button>
+      </div>
+      <div class="popup-body">
+        <form id="topupForm" class="transfer-form">
+          <div class="form-group">
+            <label for="topupCard">Carte</label>
+            <select id="topupCard" name="topupCard" required></select>
+          </div>
+          <div class="form-group">
+            <label for="topupAmount">Montant</label>
+            <div class="amount-input"><input type="number" id="topupAmount" name="topupAmount" min="10" max="5000" step="0.01" placeholder="0.00" required><span class="currency">MAD</span></div>
+            <small class="form-hint">De 10 à 5 000 MAD</small>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close>Annuler</button>
+            <button type="submit" class="btn btn-primary">Recharger</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="requestPopup" role="dialog" aria-modal="true" aria-labelledby="requestPopupTitle">
+    <div class="popup-content">
+      <div class="popup-header">
+        <h2 id="requestPopupTitle">Demander de l'argent</h2>
+        <button class="btn-close" type="button" data-close aria-label="Fermer"><i class="fas fa-times" aria-hidden="true"></i></button>
+      </div>
+      <div class="popup-body">
+        <form id="requestForm" class="transfer-form">
+          <div class="form-group">
+            <label for="requestFrom">À qui ?</label>
+            <select id="requestFrom" name="requestFrom" required></select>
+          </div>
+          <div class="form-group">
+            <label for="requestAmount">Montant</label>
+            <div class="amount-input"><input type="number" id="requestAmount" name="requestAmount" min="0.01" step="0.01" placeholder="0.00" required><span class="currency">MAD</span></div>
+          </div>
+          <div class="form-group">
+            <label for="requestReason">Motif (facultatif)</label>
+            <input class="champ" id="requestReason" name="requestReason" maxlength="60">
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close>Annuler</button>
+            <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="cardPopup" role="dialog" aria-modal="true" aria-labelledby="cardPopupTitle">
+    <div class="popup-content">
+      <div class="popup-header">
+        <h2 id="cardPopupTitle">Ajouter une carte</h2>
+        <button class="btn-close" type="button" data-close aria-label="Fermer"><i class="fas fa-times" aria-hidden="true"></i></button>
+      </div>
+      <div class="popup-body">
+        <form id="cardForm" class="transfer-form">
+          <div class="form-group">
+            <label for="cardType">Type de carte</label>
+            <select id="cardType" name="cardType" required><option value="visa">Visa</option><option value="mastercard">Mastercard</option></select>
+          </div>
+          <p class="form-hint">La carte est fictive et son numéro est inventé. Ne saisissez jamais une vraie carte ici.</p>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close>Annuler</button>
+            <button type="submit" class="btn btn-primary">Ajouter la carte</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <p class="message" id="message" role="status"></p>
+
+
+  <script type="module" src="../Controllers/dashboard.js?v=2"></script>
+</body>
+</html>
