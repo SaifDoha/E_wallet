@@ -8,6 +8,6 @@ loginBtn.addEventListener("click", handleLogin);
 function handleLogin() {
   loginBtn.textContent = "loading...";
   setTimeout(() => {
-    document.location = "/src/View/login.html";
-  }, 2000);
+    document.location = "login.html";
+  }, 300);
 }

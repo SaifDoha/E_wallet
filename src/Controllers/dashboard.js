@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===================== GUARD =====================
   if (!user) {
     alert("User not authenticated");
-    window.location.href = "/src/View/";
+    window.location.href = "index.html";
   }
 
   // ===================== DOM =====================

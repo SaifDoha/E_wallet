@@ -26,6 +26,6 @@ function handleSubmit() {
         alert("Bad credentials.");
         submitBtn.textContent = "Se connecter";
       }
-    }, 2000);
+    }, 400);
   }
 }
