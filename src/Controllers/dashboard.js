@@ -58,7 +58,7 @@ function demarrer() {
     const echec = t.status === "failed";
     const credit = t.type === "credit";
     return el("div", { className: "transaction-item" },
-      el("div", { className: `transaction-icon ${t.type}` }, icone(echec ? "times" : credit ? "arrow-down" : "arrow-up")),
+      el("div", { className: `transaction-icon ${echec ? "refusee" : t.type}` }, icone(echec ? "times" : credit ? "arrow-down" : "arrow-up")),
       el("div", { className: "transaction-details" },
         el("div", { className: "transaction-name", textContent: wallet.titreTransaction(t) }),
         el("div", { className: "transaction-date", textContent: wallet.dateLisible(t.date) + (echec ? ", refusée" : "") })),
@@ -74,6 +74,7 @@ function demarrer() {
     $("monthlyExpenses").textContent = wallet.montant(r.depenses);
     $("activeCards").textContent = r.cartes;
     $("accountNumber").textContent = user.account;
+    $("accountOverview").textContent = user.account;
     const recentes = wallet.trierParDate(user.wallet.transactions).slice(0, 4).map(ligneTransaction);
     $("recentTransactionsList").replaceChildren(...(recentes.length ? recentes : [vide("Aucune opération. Ajoutez une carte, puis rechargez votre compte.")]));
   }
@@ -95,12 +96,16 @@ function demarrer() {
       };
       return el("div", { className: "card-item" },
         el("div", { className: `card-preview ${c.type}${wallet.estUtilisable(c) ? "" : " inactive"}` },
-          el("div", { className: "card-chip" }),
+          el("div", { className: "card-haut" },
+            el("span", { textContent: "E-Wallet" }),
+            el("span", { className: "card-type", textContent: c.type === "visa" ? "Visa" : "Mastercard" })),
           el("div", { className: "card-number", textContent: `•••• •••• •••• ${c.numcards.slice(-4)}` }),
-          el("div", { className: "card-holder", textContent: user.name }),
-          el("div", { className: "card-expiry", textContent: `Expire fin ${c.expiry.slice(5, 7)}/${c.expiry.slice(0, 4)}` }),
-          el("div", { className: "card-type", textContent: c.type === "visa" ? "Visa" : "Mastercard" })),
-        el("p", { className: "card-state", textContent: `${wallet.etatCarte(c)}${parDefaut ? ", par défaut" : ""}. Solde : ${wallet.montant(c.balance)}` }),
+          el("div", { className: "card-bas" },
+            el("span", { className: "card-holder", textContent: user.name }),
+            el("span", { className: "card-expiry", textContent: `${c.expiry.slice(5, 7)}/${c.expiry.slice(2, 4)}` }))),
+        el("p", { className: "card-state" },
+          el("strong", { textContent: wallet.montant(c.balance) }),
+          el("span", { textContent: wallet.etatCarte(c) + (parDefaut ? ", par défaut" : "") })),
         el("div", { className: "card-actions" },
           action("star", parDefaut ? "Carte par défaut" : "Définir par défaut", parDefaut, () => wallet.definirParDefaut(user, c.numcards)),
           action("snowflake", c.frozen ? "Dégeler la carte" : "Geler la carte", c.frozen, () => wallet.gelerCarte(user, c.numcards)),

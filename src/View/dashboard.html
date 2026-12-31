@@ -9,61 +9,47 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
-  <header>
-    <nav class="navbar">
-      <a href="index.html" class="logo"><img src="../../assets/e-wallet-logo.avif" alt="E-Wallet, accueil"></a>
-      <button class="btn btn-secondary" id="logoutBtn" type="button">Se déconnecter</button>
-    </nav>
-  </header>
-
-  <main class="dashboard-main">
-    <div class="dashboard-container">
-      <aside class="dashboard-sidebar">
+  <div class="tableau">
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="logo"><img src="../../assets/logo.webp" alt="E-Wallet, accueil" width="320" height="258"></a>
         <nav class="sidebar-nav" aria-label="Tableau de bord">
           <ul>
-            <li><a href="#overview"><i class="fas fa-home" aria-hidden="true"></i><span>Vue d'ensemble</span></a></li>
+            <li><a href="#overview"><i class="fas fa-home" aria-hidden="true"></i><span>Accueil</span></a></li>
             <li><a href="#transactions"><i class="fas fa-exchange-alt" aria-hidden="true"></i><span>Transactions</span></a></li>
-            <li><a href="#cards"><i class="fas fa-credit-card" aria-hidden="true"></i><span>Mes cartes</span></a></li>
+            <li><a href="#cards"><i class="fas fa-credit-card" aria-hidden="true"></i><span>Cartes</span></a></li>
             <li><a href="#transfers"><i class="fas fa-paper-plane" aria-hidden="true"></i><span>Transferts</span></a></li>
             <li><a href="#support"><i class="fas fa-headset" aria-hidden="true"></i><span>Aide</span></a></li>
           </ul>
         </nav>
-      </aside>
-
-      <div class="dashboard-content">
+    </aside>
+    <div class="dashboard-page">
+      <header class="topbar">
+        <a href="index.html" class="logo"><img src="../../assets/logo.webp" alt="E-Wallet, accueil" width="320" height="258"></a>
+        <p class="date-display" id="currentDate"></p>
+        <button class="btn btn-secondary" id="logoutBtn" type="button">Se déconnecter</button>
+      </header>
+      <main class="dashboard-content">
         <section id="overview" class="dashboard-section active">
-          <div class="section-header">
-            <h2>Bonjour, <span id="greetingName"></span> !</h2>
-            <p class="date-display" id="currentDate"></p>
-          </div>
-          <div class="summary-cards">
-            <div class="summary-card">
-              <div class="card-icon blue"><i class="fas fa-wallet" aria-hidden="true"></i></div>
-              <div class="card-details"><span class="card-label">Solde disponible</span><span class="card-value" id="availableBalance"></span></div>
+          <div class="section-header"><h1>Bonjour, <span id="greetingName"></span></h1></div>
+          <div class="solde-panneau">
+            <div>
+              <span class="card-label">Solde disponible</span>
+              <strong class="solde" id="availableBalance"></strong>
+              <span class="compte">Compte <span id="accountOverview"></span></span>
             </div>
-            <div class="summary-card">
-              <div class="card-icon green"><i class="fas fa-arrow-down" aria-hidden="true"></i></div>
-              <div class="card-details"><span class="card-label">Reçu</span><span class="card-value" id="monthlyIncome"></span></div>
-            </div>
-            <div class="summary-card">
-              <div class="card-icon red"><i class="fas fa-arrow-up" aria-hidden="true"></i></div>
-              <div class="card-details"><span class="card-label">Dépensé</span><span class="card-value" id="monthlyExpenses"></span></div>
-            </div>
-            <div class="summary-card">
-              <div class="card-icon purple"><i class="fas fa-credit-card" aria-hidden="true"></i></div>
-              <div class="card-details"><span class="card-label">Cartes actives</span><span class="card-value" id="activeCards"></span></div>
-            </div>
-          </div>
-          <div class="quick-actions">
-            <h3>Actions rapides</h3>
             <div class="action-buttons">
               <button class="action-btn" type="button" data-popup="transferPopup"><i class="fas fa-paper-plane" aria-hidden="true"></i><span>Transférer</span></button>
-              <button class="action-btn" type="button" data-popup="topupPopup"><i class="fas fa-plus-circle" aria-hidden="true"></i><span>Recharger</span></button>
+              <button class="action-btn" type="button" data-popup="topupPopup"><i class="fas fa-plus" aria-hidden="true"></i><span>Recharger</span></button>
               <button class="action-btn" type="button" data-popup="requestPopup"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i><span>Demander</span></button>
             </div>
           </div>
-          <div class="recent-transactions">
-            <div class="section-header"><h3>Transactions récentes</h3><a class="view-all" href="#transactions">Tout voir</a></div>
+          <div class="chiffres">
+            <div><span class="card-label">Reçu</span><span class="card-value" id="monthlyIncome"></span></div>
+            <div><span class="card-label">Dépensé</span><span class="card-value" id="monthlyExpenses"></span></div>
+            <div><span class="card-label">Cartes actives</span><span class="card-value" id="activeCards"></span></div>
+          </div>
+          <div class="panneau">
+            <div class="section-header"><h3>Dernières opérations</h3><a class="view-all" href="#transactions">Tout voir</a></div>
             <div class="transactions-list" id="recentTransactionsList"></div>
           </div>
         </section>
@@ -76,7 +62,7 @@
             </label>
             <label>Rechercher <input id="filterText" type="search" placeholder="Un nom, une recharge…"></label>
           </div>
-          <div class="recent-transactions"><div class="transactions-list" id="allTransactionsList"></div></div>
+          <div class="panneau"><div class="transactions-list" id="allTransactionsList"></div></div>
         </section>
 
         <section id="cards" class="dashboard-section">
@@ -92,13 +78,13 @@
             <h2>Transferts</h2>
             <button class="btn btn-primary" type="button" data-popup="transferPopup">Nouveau virement</button>
           </div>
-          <div class="recent-transactions"><h3>On vous demande</h3><div class="transactions-list" id="requestsList"></div></div>
-          <div class="recent-transactions"><h3>Mes bénéficiaires</h3><div class="transactions-list" id="beneficiariesList"></div></div>
+          <div class="panneau"><h3>On vous demande</h3><div class="transactions-list" id="requestsList"></div></div>
+          <div class="panneau"><h3>Mes bénéficiaires</h3><div class="transactions-list" id="beneficiariesList"></div></div>
         </section>
 
         <section id="support" class="dashboard-section">
           <div class="section-header"><h2>Aide</h2></div>
-          <div class="recent-transactions aide">
+          <div class="panneau aide">
             <h3>Recevoir de l'argent</h3>
             <p>Donnez votre numéro de compte : <strong id="accountNumber"></strong></p>
             <h3>Ma recharge est refusée</h3>
@@ -110,9 +96,12 @@
             <button class="btn btn-secondary" id="resetBtn" type="button">Réinitialiser la démonstration</button>
           </div>
         </section>
-      </div>
+      </main>
+      <footer class="site-footer">
+        <p>&copy; 2026 E-Wallet, projet de Doha Saif. Comptes et argent fictifs.</p>
+      </footer>
     </div>
-  </main>
+  </div>
 
   <div class="popup-overlay" id="transferPopup" role="dialog" aria-modal="true" aria-labelledby="transferPopupTitle">
     <div class="popup-content">
@@ -234,9 +223,6 @@
 
   <p class="message" id="message" role="status"></p>
 
-  <footer>
-    <p>&copy; 2026 E-Wallet, projet de Doha Saif. Démonstration : comptes et argent fictifs.</p>
-  </footer>
 
   <script type="module" src="../Controllers/dashboard.js"></script>
 </body>
