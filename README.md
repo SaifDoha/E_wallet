@@ -1,23 +1,40 @@
 # E-Wallet
 
-Interface d'un portefeuille électronique en JavaScript, sans framework : connexion, solde, cartes, transferts entre utilisateurs et rechargement.
+Un portefeuille électronique en JavaScript, sans framework : virements, recharges, demandes d'argent, cartes et historique.
 
-**[Essayer en ligne](https://saifdoha.github.io/E_wallet/)**, avec le compte de test `Ali@example.com` et le mot de passe `1232`.
+**[Essayer en ligne](https://saifdoha.github.io/E_wallet/)**, avec le bouton « Essayer avec le compte d'Ali », ou en créant un compte.
 
 ![Tableau de bord](docs/tableau-de-bord.jpg)
+
+## Fonctionnalités
+
+- Création de compte, connexion et déconnexion
+- Virement vers un bénéficiaire ou un nouveau compte, depuis le solde ou une carte, avec option instantanée
+- Recharge depuis une carte, de 10 à 5 000 MAD
+- Demande d'argent, que l'autre personne peut payer ou refuser
+- Cartes : ajouter, geler, choisir par défaut, supprimer
+- Historique avec recherche et filtre, refus de carte compris
 
 ## Ce que le projet montre
 
 - Une séparation modèle, vue et contrôleur en JavaScript pur
-- Des opérations asynchrones enchaînées avec des promesses : vérifier le destinataire, vérifier le solde, débiter, créditer, enregistrer
-- Des contrôles sur le rechargement : montant minimum et maximum, solde et date d'expiration de la carte
+- Des opérations asynchrones avec `async/await` : tout est vérifié avant de modifier un solde
+- Un affichage sans `innerHTML`, pour qu'un nom saisi reste toujours du texte
 
-Les utilisateurs et les cartes sont fictifs et écrits dans `src/Model/database.js`. Il n'y a ni serveur ni vraie base de données : c'est un projet d'apprentissage.
+```
+src/Model/        comptes (database.js) et règles du portefeuille (wallet.js)
+src/View/         pages HTML
+src/Controllers/  liens entre les pages et le modèle
+```
+
+Les comptes, les cartes et l'argent sont fictifs. Il n'y a pas de serveur : les données restent dans le navigateur, donc n'utilisez pas un vrai mot de passe.
 
 ## Lancer
 
 ```bash
 npx serve .
 ```
+
+La même application existe en [version React](https://github.com/SaifDoha/e-wallet-react).
 
 Doha Saif, étudiante ingénieure ILISI, FST Mohammedia
