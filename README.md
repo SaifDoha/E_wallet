@@ -35,6 +35,4 @@ Les comptes, les cartes et l'argent sont fictifs. Il n'y a pas de serveur : les 
 npx serve .
 ```
 
-La même application existe en [version React](https://github.com/SaifDoha/e-wallet-react).
-
 Doha Saif, étudiante ingénieure ILISI, FST Mohammedia
