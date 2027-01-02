@@ -5,52 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>E-Wallet</title>
   <link rel="icon" href="../../assets/e-wallet-logo.avif" type="image/avif">
-  <link rel="stylesheet" href="../css/styles.css?v=2">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/commun.css?v=3">
+  <link rel="stylesheet" href="../css/accueil.css?v=3">
 </head>
 <body>
-  <header class="site-header">
-    <nav class="navbar">
-      <a href="index.html" class="logo"><img src="../../assets/logo.webp" alt="E-Wallet, accueil" width="320" height="258"></a>
-      <ul class="nav-links">
-        <li><a href="index.html">Accueil</a></li>
-        <li><a href="login.html">Connexion</a></li>
-        <li><a href="inscription.html">Créer un compte</a></li>
-      </ul>
+  <header class="entete">
+    <a class="logo" href="index.html"><img src="../../assets/picto.webp" alt="" width="150" height="159">ewallet</a>
+    <nav class="menu">
+      <a class="ici" href="index.html" aria-current="page">Accueil</a>
+      <a href="login.html">Connexion</a>
+      <a href="inscription.html">Créer un compte</a>
     </nav>
   </header>
 
   <main>
-    <section class="intro">
-      <div class="intro-grille">
-        <div>
-          <h1>Votre argent, vos cartes et vos virements au même endroit</h1>
-          <p>E-Wallet est une démonstration : les comptes et l'argent sont fictifs, vous pouvez tout essayer sans risque.</p>
-          <div class="buttons">
-            <a class="btn btn-primary" id="Loginbtn" href="login.html">Se connecter</a>
-            <a class="btn btn-secondary" id="Signinbtn" href="inscription.html">Créer un compte</a>
-          </div>
-        </div>
-        <div class="vitrine" aria-hidden="true">
-          <p class="libelle">Solde disponible</p>
-          <p class="vitrine-solde">10 000,00 MAD</p>
-          <ul class="releve">
-            <li><span>Virement de Ahmed</span><span class="montant-plus">+ 140,00 MAD</span></li>
-            <li><span>Achat, Librairie</span><span class="montant-moins">− 200,00 MAD</span></li>
-            <li><span>Recharge depuis Visa</span><span class="montant-plus">+ 500,00 MAD</span></li>
-          </ul>
-        </div>
+    <div class="texte">
+      <h1>E-Wallet</h1>
+      <p>Envoyez de l'argent, rechargez votre compte et gérez vos cartes au même endroit. Tout est fictif : essayez sans risque.</p>
+      <div class="boutons">
+        <a class="plein" id="Loginbtn" href="login.html">Se connecter</a>
+        <a class="contour" id="Signinbtn" href="inscription.html">Créer un compte</a>
       </div>
-    </section>
-    <section class="atouts" aria-label="Ce que vous pouvez faire">
-      <div><h2>Envoyer</h2><p>Un virement vers un bénéficiaire ou un nouveau compte, depuis votre solde ou une carte.</p></div>
-      <div><h2>Demander</h2><p>L'autre personne reçoit votre demande et choisit de la payer ou de la refuser.</p></div>
-      <div><h2>Protéger</h2><p>Une carte perdue se gèle en un clic, et se dégèle quand vous la retrouvez.</p></div>
-    </section>
+    </div>
+    <picture>
+      <source srcset="../../assets/telephone-fixe.webp" media="(prefers-reduced-motion: reduce)">
+      <img src="../../assets/telephone.webp" alt="" width="760" height="780">
+    </picture>
   </main>
 
-  <footer class="site-footer">
-    <p>&copy; 2026 E-Wallet, projet de Doha Saif. Démonstration : comptes et argent fictifs.</p>
+  <footer class="pied">
+    <div class="colonnes">
+      <div>
+        <a class="logo" href="index.html"><img src="../../assets/picto.webp" alt="" width="150" height="159">ewallet</a>
+        <p>Un portefeuille de démonstration. Les comptes et l'argent sont fictifs.</p>
+      </div>
+      <ul>
+        <li><a href="login.html">Se connecter</a></li>
+        <li><a href="inscription.html">Créer un compte</a></li>
+      </ul>
+      <ul>
+        <li><a href="https://github.com/SaifDoha/E_wallet">Code sur GitHub</a></li>
+        <li><a href="https://saifdoha.github.io/">Portfolio de Doha Saif</a></li>
+        <li><a href="https://www.linkedin.com/in/saif-doha-7069a1347">LinkedIn</a></li>
+      </ul>
+    </div>
+    <p class="signature">&copy; 2026 Doha Saif</p>
   </footer>
 
   <script type="module" src="../Controllers/index.js?v=2"></script>

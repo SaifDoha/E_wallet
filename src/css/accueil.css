@@ -1,0 +1,64 @@
+/* La page d'accueil : le grand titre et le téléphone. */
+/* Le texte à gauche, le téléphone à droite, sur toute la page */
+main {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 80px);
+  min-height: calc(100svh - 92px);
+  padding: 8px var(--bord) 40px;
+}
+
+h1 {
+  margin-left: -0.04em;
+  font-size: clamp(3.9rem, 9.4vw, 11.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.texte p {
+  max-width: 31em;
+  margin: clamp(20px, 2.2vw, 40px) 0 clamp(28px, 2.8vw, 52px);
+  color: #3b3459;
+  font-size: clamp(1.1rem, 1.35vw, 1.6rem);
+}
+
+.boutons { display: flex; flex-wrap: wrap; gap: 14px; }
+
+.boutons a {
+  padding: clamp(13px, 1vw, 19px) clamp(26px, 2vw, 40px);
+  border: 2px solid #3b46c4;
+  border-radius: 14px;
+  color: #3b46c4;
+  font-size: clamp(1rem, 1.05vw, 1.25rem);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.boutons .plein { background: #3b46c4; color: #fff; }
+.boutons .plein:hover { background: #2f389f; border-color: #2f389f; }
+.boutons .contour:hover { background: #3b46c4; color: #fff; }
+.boutons a:focus-visible { outline: 3px solid #1e2a78; outline-offset: 3px; }
+
+picture { display: flex; justify-content: center; }
+picture img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(78svh, 900px); }
+
+@media (min-width: 861px) {
+  picture img { height: 78svh; object-fit: contain; }
+}
+
+/* Sur téléphone, le dessin passe au-dessus du texte */
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; align-content: center; gap: 28px; padding: 8px var(--bord) 56px; }
+  .menu .ici { display: none; }
+  picture { order: -1; }
+  picture img { width: min(78vw, 420px); }
+  h1 { font-size: clamp(3.9rem, 19vw, 7rem); }
+}
+
+@media (max-width: 420px) {
+  .boutons a { flex: 1; text-align: center; white-space: nowrap; padding-inline: 14px; }
+}
